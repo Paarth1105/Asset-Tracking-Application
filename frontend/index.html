@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS's Creative Solutions - IT Asset Management</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/styles.css?v=1.0.5">
+</head>
+<body class="light-theme">
+    <!-- Sidebar Overlay for Mobile -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div id="app">
+        <!-- Loader -->
+        <div id="global-loader" class="loader-overlay hidden">
+            <div class="loader-spinner"></div>
+        </div>
+
+        <!-- 1. LOGIN CONTAINER -->
+        <div id="login-container" class="login-wrapper hidden">
+            <div class="login-glass-card">
+                <div class="login-header">
+                    <div class="logo-icon-glow">
+                        <i data-lucide="layers"></i>
+                    </div>
+                    <h1>CS's Creative Solutions</h1>
+                    <p>IT Asset Management Portal</p>
+                </div>
+                
+                <form id="login-form">
+                    <div id="login-error" class="alert alert-danger hidden"></div>
+                    
+                    <div class="form-group">
+                        <label for="login-email">Email Address</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="mail"></i>
+                            <input type="email" id="login-email" placeholder="name@cs.com" required autocomplete="username">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="lock"></i>
+                            <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password">
+                            <button type="button" class="btn-toggle-password" data-target="login-password" title="Show/Hide Password">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="eye-open"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="eye-closed hidden"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.52 13.52 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <span>Sign In</span>
+                        <i data-lucide="arrow-right"></i>
+                    </button>
+                </form>
+                
+                <div class="login-footer" style="text-align: center; margin-top: 20px;">
+                    <p class="text-secondary" style="font-size: 0.875rem; margin: 0;">
+                        If you new please <a href="#" id="link-register-hospital" style="color: var(--color-primary); text-decoration: none; font-weight: 500; transition: var(--transition);">register</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. MAIN APP LAYOUT -->
+        <div id="main-layout" class="app-layout hidden">
+            
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-brand">
+                    <div class="brand-logo">
+                        <i data-lucide="layers"></i>
+                    </div>
+                    <div class="brand-info">
+                        <span class="brand-name">CS's Creative</span>
+                        <span class="brand-sub">Solutions Pvt Ltd</span>
+                    </div>
+                    <button type="button" id="btn-sidebar-close" class="btn-sidebar-close" title="Close Sidebar">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                
+                <div class="user-profile-badge">
+                    <div class="avatar-glow">
+                        <span id="user-avatar-initials">U</span>
+                    </div>
+                    <div class="user-meta">
+                        <span id="user-name" class="user-fullname">Loading User...</span>
+                        <span id="user-role" class="user-role-title">Loading Role...</span>
+                        <button type="button" id="btn-edit-profile-trigger" class="btn-edit-profile-trigger" title="Edit your profile details">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px; display: inline-block; vertical-align: middle;"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                            <span style="vertical-align: middle;">Edit Profile</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <nav class="sidebar-nav">
+                    <ul>
+                        <li id="nav-dashboard">
+                            <a href="#" class="nav-link active" data-view="dashboard">
+                                <i data-lucide="layout-dashboard"></i>
+                                <span>Hospitals List</span>
+                            </a>
+                        </li>
+                        <li id="nav-assets">
+                            <a href="#" class="nav-link" data-view="assets">
+                                <i data-lucide="monitor"></i>
+                                <span>Hospital Assets</span>
+                            </a>
+                        </li>
+                        <li id="nav-inventory">
+                            <a href="#" class="nav-link" data-view="inventory">
+                                <i data-lucide="archive"></i>
+                                <span>Hospital Inventory</span>
+                            </a>
+                        </li>
+                        <li id="nav-reports">
+                            <a href="#" class="nav-link" data-view="reports">
+                                <i data-lucide="alert-triangle"></i>
+                                <span>Fault Reports</span>
+                                <span id="fault-badge-count" class="badge badge-danger hidden">0</span>
+                            </a>
+                        </li>
+                        <li id="nav-wifi" class="hidden">
+                            <a href="#" class="nav-link" data-view="wifi">
+                                <i data-lucide="wifi"></i>
+                                <span>Wifi Details</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+                
+                <div class="sidebar-footer">
+                    <button id="btn-logout" class="btn btn-logout">
+                        <i data-lucide="log-out"></i>
+                        <span>Log Out</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="content-wrapper">
+                <!-- Top Navbar -->
+                <header class="top-nav">
+                    <button type="button" id="btn-sidebar-toggle" class="btn-sidebar-toggle" title="Toggle Sidebar">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <div class="top-nav-title">
+                        <h2 id="page-title">Hospitals Dashboard</h2>
+                        <p id="page-subtitle" class="text-secondary">Overview of affiliated healthcare facilities</p>
+                    </div>
+                    
+                    <div class="top-nav-actions">
+                        <button id="btn-create-hospital" class="btn btn-secondary btn-sm hidden">
+                            <i data-lucide="plus-circle"></i>
+                            <span>Add Hospital</span>
+                        </button>
+                        <button id="btn-create-asset" class="btn btn-primary btn-sm hidden">
+                            <i data-lucide="plus"></i>
+                            <span>Add Asset</span>
+                        </button>
+                        <button id="btn-nav-add-spare-asset" class="btn btn-primary btn-sm hidden">
+                            <i data-lucide="plus"></i>
+                            <span>Add Spare Asset</span>
+                        </button>
+                        <button id="btn-nav-add-wifi" class="btn btn-primary btn-sm hidden">
+                            <i data-lucide="plus"></i>
+                            <span>Add Wifi</span>
+                        </button>
+                        <div id="hospital-context-badge" class="hospital-pill hidden">
+                            <i data-lucide="hospital"></i>
+                            <span id="hospital-context-name">Hospital Name</span>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Dynamic View Panels -->
+                <div class="view-panel-container">
+                    
+                    <!-- A. DASHBOARD VIEW: List of Hospitals (Admin/IT only) -->
+                    <section id="view-dashboard" class="view-panel hidden">
+                        <!-- Stats Grid -->
+                        <div class="stats-row">
+                            <div class="glass-card stat-card" id="stat-card-hospitals">
+                                <div class="stat-icon icon-blue">
+                                    <i data-lucide="hospital"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <span class="stat-label">Total Hospitals</span>
+                                    <h3 id="stat-total-hospitals">0</h3>
+                                </div>
+                            </div>
+                            <div class="glass-card stat-card">
+                                <div class="stat-icon icon-purple">
+                                    <i data-lucide="monitor"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <span class="stat-label">Total Assets</span>
+                                    <h3 id="stat-total-assets">0</h3>
+                                </div>
+                            </div>
+                            <div class="glass-card stat-card">
+                                <div class="stat-icon icon-red">
+                                    <i data-lucide="alert-triangle"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <span class="stat-label">Active Faults</span>
+                                    <h3 id="stat-active-faults">0</h3>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Main Dashboard Split -->
+                        <div class="dashboard-grid">
+                            <!-- Left: Hospitals List -->
+                            <div class="glass-card list-container">
+                                <div class="card-header">
+                                    <h4 id="hospitals-list-title">Affiliated Hospitals</h4>
+                                    <div class="search-box">
+                                        <i data-lucide="search"></i>
+                                        <input type="text" id="hospital-search" placeholder="Search hospitals...">
+                                    </div>
+                                </div>
+                                <div id="hospitals-list" class="hospitals-list-grid">
+                                    <!-- Dynamic content -->
+                                </div>
+                            </div>
+                            
+                            <!-- Right: Analytics Summary -->
+                            <div class="glass-card chart-container-card">
+                                <div class="card-header">
+                                    <h4>Asset Health Overview</h4>
+                                </div>
+                                <div class="chart-box">
+                                    <canvas id="health-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- B. HOSPITAL DETAIL VIEW (Single Hospital Assets list) -->
+                    <section id="view-hospital-detail" class="view-panel hidden">
+                        <div class="hospital-detail-header mb-4">
+                            <button id="btn-back-to-dashboard" class="btn btn-text hidden">
+                                <i data-lucide="arrow-left"></i>
+                                <span>Back to Hospitals</span>
+                            </button>
+                        </div>
+                        
+                        <!-- Hospital Summary Row -->
+                        <div class="hospital-stats-banner glass-card">
+                            <div class="banner-info" style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 12px;">
+                                <div>
+                                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                                        <h3 id="detail-hospital-name" style="margin: 0;">Hospital Name</h3>
+                                        <div style="display: flex; gap: 8px;">
+                                            <button type="button" id="btn-edit-hospital-trigger" class="btn btn-xs btn-outline-warning hidden">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                                <span>Edit Details</span>
+                                            </button>
+                                            <button type="button" id="btn-delete-hospital-trigger" class="btn btn-xs btn-outline-danger hidden">
+                                                <i data-lucide="trash-2" style="width:12px;height:12px;display:inline-block;"></i>
+                                                <span>Delete Hospital</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="meta-row" style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 16px;">
+                                        <span><i data-lucide="map-pin"></i> <span id="detail-hospital-address">Address</span></span>
+                                        <span><i data-lucide="phone"></i> <span id="detail-hospital-phone">Phone</span></span>
+                                        <span><i data-lucide="network"></i> Operator: <span id="detail-hospital-operator">N/A</span></span>
+                                        <span><i data-lucide="user"></i> Coordinator: <span id="detail-hospital-coordinator-name">N/A</span> (<span id="detail-hospital-coordinator-number">N/A</span>)</span>
+                                    </div>
+                                </div>
+                                <div id="assets-hospital-selector-group" class="form-group flex-row align-items-center gap-2 hidden" style="margin: 0;">
+                                    <label for="assets-hospital-select" style="margin: 0; white-space: nowrap; font-size: 0.9rem;">Select Hospital:</label>
+                                    <select id="assets-hospital-select" class="form-select" style="width: auto; min-width: 220px; font-size: 0.9rem; padding: 6px 12px;">
+                                        <!-- Dynamic hospitals list -->
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="banner-numbers">
+                                <div class="number-block">
+                                    <span class="number-label">Total Assets</span>
+                                    <span id="detail-stat-total" class="number-val text-blue">0</span>
+                                </div>
+                                <div class="number-block">
+                                    <span class="number-label">Faulty</span>
+                                    <span id="detail-stat-faulty" class="number-val text-red">0</span>
+                                </div>
+                                <div class="number-block">
+                                    <span class="number-label">Under Repair</span>
+                                    <span id="detail-stat-repair" class="number-val text-orange">0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Assets Filters & Grid -->
+                        <div class="glass-card mt-4">
+                            <div class="card-header flex-wrap gap-3">
+                                <div class="flex-grow-1">
+                                    <h4>IT Assets & Inventory</h4>
+                                </div>
+                                <div class="filter-controls">
+                                    <div class="search-box">
+                                        <i data-lucide="search"></i>
+                                        <input type="text" id="asset-search" placeholder="Search by name, IP, serial...">
+                                    </div>
+                                    <select id="filter-asset-type" class="form-select">
+                                        <option value="">All Asset Types</option>
+                                        <option value="CPU">CPU</option>
+                                        <option value="Screen">Screen</option>
+                                        <option value="Laptop">Laptop</option>
+                                        <option value="Computer">Computer</option>
+                                        <option value="Router">Router</option>
+                                        <option value="Printer">Printer</option>
+                                        <option value="Switch">Switch</option>
+                                        <option value="UPS">UPS</option>
+                                    </select>
+                                    <select id="filter-asset-status" class="form-select">
+                                        <option value="">All Statuses</option>
+                                        <option value="Working">Working</option>
+                                        <option value="Faulty">Faulty</option>
+                                        <option value="Under_Repair">Under Repair</option>
+                                        <option value="Replaced">Replaced</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Assets List -->
+                            <div id="assets-table-container" class="assets-table-responsive">
+                                <table class="custom-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Asset Name</th>
+                                            <th>Type</th>
+                                            <th>Model</th>
+                                            <th>IP Address</th>
+                                            <th>Wi-Fi Name</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="assets-table-body">
+                                        <!-- Dynamic asset rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- D. HOSPITAL INVENTORY VIEW (Spare/Stored Assets) -->
+                    <section id="view-inventory" class="view-panel hidden">
+                        <!-- Inventory Summary Row -->
+                        <div class="hospital-stats-banner glass-card" style="margin-bottom: 24px;">
+                            <div class="banner-info">
+                                <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 12px;">
+                                    <div>
+                                        <h3 id="inventory-title" style="margin: 0;">Hospital Inventory Store</h3>
+                                        <p class="text-secondary text-sm" style="margin-top: 4px;">Extra hardware not currently in active service (Spare Assets)</p>
+                                    </div>
+                                    <div id="inventory-hospital-selector-group" class="form-group flex-row align-items-center gap-2 hidden" style="margin: 0;">
+                                        <label for="inventory-hospital-select" style="margin: 0; white-space: nowrap; font-size: 0.9rem;">Select Hospital:</label>
+                                        <select id="inventory-hospital-select" class="form-select" style="width: auto; min-width: 220px; font-size: 0.9rem; padding: 6px 12px;">
+                                            <!-- Dynamic hospitals list -->
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Inventory Filters & Grid -->
+                        <div class="glass-card mt-4">
+                            <div class="card-header flex-wrap gap-3">
+                                <div class="flex-grow-1">
+                                    <h4>Spare & Stored Hardware</h4>
+                                </div>
+                                <div class="filter-controls">
+                                    <div class="search-box">
+                                        <i data-lucide="search"></i>
+                                        <input type="text" id="inventory-asset-search" placeholder="Search by name, model, serial...">
+                                    </div>
+                                    <select id="filter-inventory-asset-type" class="form-select">
+                                        <option value="">All Asset Types</option>
+                                        <option value="CPU">CPU</option>
+                                        <option value="Screen">Screen</option>
+                                        <option value="Laptop">Laptop</option>
+                                        <option value="Computer">Computer</option>
+                                        <option value="Router">Router</option>
+                                        <option value="Printer">Printer</option>
+                                        <option value="Switch">Switch</option>
+                                        <option value="UPS">UPS</option>
+                                    </select>
+                                    <select id="filter-inventory-asset-status" class="form-select">
+                                        <option value="">All Statuses</option>
+                                        <option value="Working">Working</option>
+                                        <option value="Faulty">Faulty</option>
+                                        <option value="Under_Repair">Under Repair</option>
+                                        <option value="Replaced">Replaced</option>
+                                    </select>
+                                    <button id="btn-add-inventory-asset" class="btn btn-primary btn-sm hidden">
+                                        <i data-lucide="plus"></i>
+                                        <span>Add Spare Asset</span>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Stored Assets List -->
+                            <div class="assets-table-responsive">
+                                <table class="custom-table">
+                                    <thead>
+                                         <tr>
+                                             <th>Asset Name</th>
+                                             <th>Type</th>
+                                             <th>Model</th>
+                                             <th>Serial Number</th>
+                                             <th>Status</th>
+                                             <th>Actions</th>
+                                         </tr>
+                                    </thead>
+                                    <tbody id="inventory-assets-table-body">
+                                         <!-- Dynamic inventory asset rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- C. FAULT REPORTS / NOTIFICATION LOGS VIEW -->
+                    <section id="view-reports" class="view-panel hidden">
+                        <div class="glass-card">
+                            <div class="card-header">
+                                <div>
+                                    <h4>Faulty Asset Logs & Notifications</h4>
+                                    <p class="text-secondary text-sm">Real-time tracker for reports submitted by Hospital Executives</p>
+                                </div>
+                                <div class="filter-controls">
+                                    <select id="filter-report-status" class="form-select">
+                                        <option value="">All Statuses</option>
+                                        <option value="Pending">Pending</option>
+                                        <option value="Investigating">Investigating</option>
+                                        <option value="Resolved">Resolved</option>
+                                    </select>
+                                    <select id="filter-report-severity" class="form-select">
+                                        <option value="">All Severities</option>
+                                        <option value="Low">Low</option>
+                                        <option value="Medium">Medium</option>
+                                        <option value="High">High</option>
+                                        <option value="Critical">Critical</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="reports-timeline" id="reports-timeline-container">
+                                <!-- Dynamic notifications timeline -->
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- H. WIFI CONNECTIVITY VIEW -->
+                    <section id="view-wifi" class="view-panel hidden">
+                        <!-- Summary / Selection Header -->
+                        <div class="hospital-stats-banner glass-card" style="margin-bottom: 24px;">
+                            <div class="banner-info" style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 12px;">
+                                <div>
+                                    <h3 id="wifi-title" style="margin: 0;">Wi-Fi Connectivity Specifications</h3>
+                                    <p class="text-secondary text-sm" style="margin-top: 4px;">Track and manage wireless internet service plans and account details</p>
+                                </div>
+                                <div id="wifi-hospital-selector-group" class="form-group flex-row align-items-center gap-2" style="margin: 0;">
+                                    <label for="wifi-hospital-select" style="margin: 0; white-space: nowrap; font-size: 0.9rem;">Select Hospital:</label>
+                                    <select id="wifi-hospital-select" class="form-select" style="width: auto; min-width: 220px; font-size: 0.9rem; padding: 6px 12px;">
+                                        <!-- Dynamic hospitals list -->
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Wifi Details Grid/Card -->
+                        <div class="glass-card mt-4">
+                            <div class="card-header flex-wrap gap-3" style="display: flex; justify-content: space-between; align-items: center;">
+                                <div class="flex-grow-1">
+                                    <h4 id="wifi-table-title" style="margin:0;">Wi-Fi Connection Details</h4>
+                                </div>
+                                <div>
+                                    <button id="btn-add-wifi" class="btn btn-primary btn-sm hidden">
+                                        <i data-lucide="plus"></i>
+                                        <span>Add Wifi</span>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="assets-table-responsive">
+                                <table class="custom-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Vendor Name</th>
+                                            <th>Plan</th>
+                                            <th>Vendor Number</th>
+                                            <th>Account Number</th>
+                                            <th>Recharge Start Date</th>
+                                            <th>Recharge End Date</th>
+                                            <th id="wifi-actions-header" class="hidden">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="wifi-table-body">
+                                        <!-- Dynamic rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                </div>
+            </main>
+        </div>
+
+        <!-- 3. MODALS CONTAINER -->
+        <!-- A. Asset Detail Modal -->
+        <div id="modal-asset-detail" class="modal hidden">
+            <div class="modal-content glass-card">
+                <div class="modal-header">
+                    <h3 id="modal-asset-title">Asset Specification Details</h3>
+                    <button class="btn-close-modal" data-modal="modal-asset-detail"><i data-lucide="x"></i></button>
+                </div>
+                <div class="modal-body" id="asset-detail-body">
+                    <!-- Dynamic Details -->
+                </div>
+            </div>
+        </div>
+
+        <!-- B. Report Faulty Modal -->
+        <div id="modal-report-fault" class="modal hidden">
+            <div class="modal-content glass-card">
+                <div class="modal-header">
+                    <h3>Report Faulty Asset</h3>
+                    <button class="btn-close-modal" data-modal="modal-report-fault"><i data-lucide="x"></i></button>
+                </div>
+                <form id="form-report-fault">
+                    <input type="hidden" id="report-asset-id">
+                    <div class="modal-body">
+                        <div class="form-group mb-3">
+                            <label>Reporting Asset</label>
+                            <input type="text" id="report-asset-display" class="form-control" readonly>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="report-severity">Severity Level</label>
+                            <select id="report-severity" class="form-select" required>
+                                <option value="Low">Low - Minor performance issue</option>
+                                <option value="Medium" selected>Medium - Partially functional</option>
+                                <option value="High">High - Non-operational</option>
+                                <option value="Critical">Critical - Critical infrastructure failure</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="report-description">Description of Issue</label>
+                            <textarea id="report-description" class="form-control" rows="4" placeholder="Detail the fault or issue observed with the asset (e.g. screen flickering, router dropping signal, constant reboots)..." required></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-close-modal" data-modal="modal-report-fault">Cancel</button>
+                        <button type="submit" class="btn btn-danger">Submit Fault Report</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- C. Add/Edit Asset Modal -->
+        <div id="modal-create-asset" class="modal hidden">
+            <div class="modal-content glass-card">
+                <div class="modal-header">
+                    <h3 id="asset-modal-title">Register New Asset</h3>
+                    <button class="btn-close-modal" data-modal="modal-create-asset"><i data-lucide="x"></i></button>
+                </div>
+                <form id="form-create-asset">
+                    <input type="hidden" id="edit-asset-id">
+                    <div class="modal-body">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="asset-hospital">Assigned Hospital</label>
+                                <select id="asset-hospital" class="form-select" required>
+                                    <!-- Dynamic -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="asset-type">Asset Type</label>
+                                <select id="asset-type" class="form-select" required>
+                                    <option value="CPU">CPU</option>
+                                    <option value="Screen">Screen</option>
+                                    <option value="Laptop">Laptop</option>
+                                    <option value="Computer">Computer</option>
+                                    <option value="Router">Router</option>
+                                    <option value="Printer">Printer</option>
+                                    <option value="Switch">Switch</option>
+                                    <option value="UPS">UPS</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row mt-3">
+                            <div class="form-group">
+                                <label for="asset-name">Asset Name</label>
+                                <input type="text" id="asset-name" placeholder="e.g. Host-CPU-12" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="asset-model">Model / Brand</label>
+                                <input type="text" id="asset-model" placeholder="e.g. HP ProDesk 600" class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-row mt-3">
+                            <div class="form-group">
+                                <label for="asset-serial">Serial Number</label>
+                                <input type="text" id="asset-serial" placeholder="e.g. CS-CPU-1099" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="asset-ip">IP Address</label>
+                                <input type="text" id="asset-ip" placeholder="e.g. 10.10.1.20" class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-row mt-3">
+                            <div class="form-group">
+                                <label for="asset-wifi">Wi-Fi Connection SSID</label>
+                                <input type="text" id="asset-wifi" placeholder="e.g. Hospital_Secure" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="asset-mac">MAC Address</label>
+                                <input type="text" id="asset-mac" placeholder="e.g. 00:1A:2B:3C:4D:5E" class="form-control">
+                            </div>
+                        </div>
+                        
+                        <!-- Dynamic details inputs based on type -->
+                        <div class="form-group mt-3">
+                            <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                                <label style="margin-bottom: 0;">Specifications JSON (Optional/Key-Values)</label>
+                                <button type="button" id="btn-load-spec-template" class="btn btn-xs btn-outline-info">Load Template</button>
+                            </div>
+                            <textarea id="asset-specs-json" class="form-control" rows="3" placeholder='{"RAM": "16 GB", "Storage": "512 GB SSD"}'></textarea>
+                        </div>
+                        <div class="form-group mt-3">
+                            <label class="checkbox-container" style="display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;">
+                                <input type="checkbox" id="asset-is-inventory" style="cursor: pointer; width: 16px; height: 16px;">
+                                <span style="font-size: 0.9rem; color: var(--text-primary);">Mark as Spare/Extra (Store in Stored Inventory)</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-close-modal" data-modal="modal-create-asset">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="btn-save-asset">Save Asset</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- D. Add Hospital / User Modal -->
+        <div id="modal-create-hospital" class="modal hidden">
+            <div class="modal-content glass-card">
+                <div class="modal-header">
+                    <h3 id="register-modal-title">Create Account</h3>
+                    <button type="button" class="btn-close-modal" data-modal="modal-create-hospital"><i data-lucide="x"></i></button>
+                </div>
+                <form id="form-create-hospital">
+                    <div class="modal-body">
+                        <div id="register-hospital-success" class="alert alert-success hidden" style="margin-bottom: 20px; line-height: 1.5;"></div>
+                        <div id="register-hospital-error" class="alert alert-danger hidden" style="margin-bottom: 20px;"></div>
+                        
+                        <!-- Register Tabs Options -->
+                        <div class="register-tabs mb-4">
+                            <button type="button" id="tab-register-hospital" class="register-tab active">Register Hospital</button>
+                            <button type="button" id="tab-register-roles" class="register-tab">Register Job Role</button>
+                        </div>
+
+                        <!-- 1. Register Hospital Option Section -->
+                        <div id="section-register-hospital" class="register-section">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="hospital-name">Hospital Name</label>
+                                    <input type="text" id="hospital-name" placeholder="e.g. City General Hospital" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="hospital-code">Hospital Code</label>
+                                    <input type="text" id="hospital-code" value="Autogenerated" class="form-control" readonly disabled>
+                                </div>
+                            </div>
+                            <div class="form-group mt-3">
+                                <label for="hospital-address">Address Location</label>
+                                <input type="text" id="hospital-address" placeholder="e.g. 100 Health Way" class="form-control">
+                            </div>
+                            <div class="form-group mt-3">
+                                <label for="hospital-phone">Contact Number</label>
+                                <input type="text" id="hospital-phone" placeholder="e.g. +1-555-0199" class="form-control">
+                            </div>
+                            <div class="form-group mt-3">
+                                <label for="hospital-operator">Operator Name</label>
+                                <input type="text" id="hospital-operator" placeholder="e.g. Operator Name" class="form-control">
+                            </div>
+                            <div class="form-row mt-3">
+                                <div class="form-group">
+                                    <label for="hospital-coordinator-name">Coordinator Name</label>
+                                    <input type="text" id="hospital-coordinator-name" placeholder="e.g. Coordinator Name" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label for="hospital-coordinator-number">Coordinator Number</label>
+                                    <input type="text" id="hospital-coordinator-number" placeholder="e.g. +91-XXXXXXXXXX" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. Register Job Roles Option Section -->
+                        <div id="section-register-roles" class="register-section hidden">
+                            <div class="form-group mb-3">
+                                <label for="register-role">Choose Job Role</label>
+                                <select id="register-role" class="form-select">
+                                    <option value="FOSS_EXECUTIVE" selected>FOSS Executive</option>
+                                    <option value="IT_EXECUTIVE">IT Executive</option>
+                                    <option value="ADMIN">System Administrator</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group mb-3">
+                                <label for="register-name">Full Name</label>
+                                <input type="text" id="register-name" placeholder="e.g. John Doe" class="form-control">
+                            </div>
+                        </div>
+
+                        <!-- Common Email / Password fields at the bottom -->
+                        <div class="form-row mt-3">
+                            <div class="form-group">
+                                <label for="hospital-email" id="label-register-email">Email Address</label>
+                                <input type="email" id="hospital-email" placeholder="e.g. name@cs.com" class="form-control" required autocomplete="username">
+                            </div>
+                            <div class="form-group">
+                                <label for="hospital-password" id="label-register-password">Password</label>
+                                <div class="password-input-wrapper" style="position: relative;">
+                                    <input type="password" id="hospital-password" placeholder="••••••••" class="form-control" required autocomplete="new-password">
+                                    <button type="button" class="btn-toggle-password" data-target="hospital-password" title="Show/Hide Password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer;">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="eye-open" style="display: block;"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="eye-closed hidden" style="display: block;"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.52 13.52 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-close-modal" data-modal="modal-create-hospital">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="btn-save-hospital-registration">Save details</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- G. Edit Hospital Modal -->
+        <div id="modal-edit-hospital" class="modal hidden">
+            <div class="modal-content glass-card">
+                <div class="modal-header">
+                    <h3>Edit Hospital Details</h3>
+                    <button type="button" class="btn-close-modal" data-modal="modal-edit-hospital"><i data-lucide="x"></i></button>
+                </div>
+                <form id="form-edit-hospital">
+                    <input type="hidden" id="edit-hospital-id">
+                    <div class="modal-body">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="edit-hospital-name">Hospital Name</label>
+                                <input type="text" id="edit-hospital-name" placeholder="e.g. City General Hospital" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-hospital-code">Hospital Code (Unique)</label>
+                                <input type="text" id="edit-hospital-code" placeholder="e.g. CGH" class="form-control" required maxlength="10">
+                            </div>
+                        </div>
+                        <div class="form-group mt-3">
+                            <label for="edit-hospital-address">Address Location</label>
+                            <input type="text" id="edit-hospital-address" placeholder="e.g. 100 Health Way" class="form-control">
+                        </div>
+                        <div class="form-group mt-3">
+                            <label for="edit-hospital-phone">Contact Number</label>
+                            <input type="text" id="edit-hospital-phone" placeholder="e.g. +1-555-0199" class="form-control">
+                        </div>
+                        <div class="form-group mt-3">
+                            <label for="edit-hospital-operator">Operator Name</label>
+                            <input type="text" id="edit-hospital-operator" placeholder="e.g. Operator Name" class="form-control">
+                        </div>
+                        <div class="form-row mt-3">
+                            <div class="form-group">
+                                <label for="edit-hospital-coordinator-name">Coordinator Name</label>
+                                <input type="text" id="edit-hospital-coordinator-name" placeholder="e.g. Coordinator Name" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-hospital-coordinator-number">Coordinator Number</label>
+                                <input type="text" id="edit-hospital-coordinator-number" placeholder="e.g. +91-XXXXXXXXXX" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-close-modal" data-modal="modal-edit-hospital">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- E. Edit Profile Settings Modal -->
+        <div id="modal-edit-profile" class="modal hidden">
+            <div class="modal-content glass-card">
+                <div class="modal-header">
+                    <h3>User Profile Settings</h3>
+                    <button type="button" class="btn-close-modal" data-modal="modal-edit-profile"><i data-lucide="x"></i></button>
+                </div>
+                <form id="form-edit-profile">
+                    <div class="modal-body">
+                        <div id="profile-error" class="alert alert-danger hidden"></div>
+                        <div id="profile-success" class="alert alert-success hidden">Profile updated successfully!</div>
+                        <div class="form-group">
+                            <label for="profile-name">Full Name</label>
+                            <input type="text" id="profile-name" class="form-control" required>
+                        </div>
+                        <div class="form-group mt-3">
+                            <label for="profile-email">Email Address</label>
+                            <input type="email" id="profile-email" class="form-control" required autocomplete="username">
+                        </div>
+                        <div class="form-group mt-3">
+                            <label for="profile-password">New Password (leave blank to keep current)</label>
+                            <div class="password-input-wrapper">
+                                <input type="password" id="profile-password" placeholder="••••••••" class="form-control" autocomplete="new-password">
+                                <button type="button" class="btn-toggle-password" data-target="profile-password" title="Show/Hide Password">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="eye-open"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="eye-closed hidden"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.52 13.52 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-close-modal" data-modal="modal-edit-profile">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- F. Edit Report Modal -->
+        <div id="modal-edit-report" class="modal hidden">
+            <div class="modal-content glass-card">
+                <div class="modal-header">
+                    <h3>Edit Fault Report</h3>
+                    <button type="button" class="btn-close-modal" data-modal="modal-edit-report"><i data-lucide="x"></i></button>
+                </div>
+                <form id="form-edit-report">
+                    <input type="hidden" id="edit-report-id">
+                    <div class="modal-body">
+                        <div class="form-group mb-3">
+                            <label>Asset</label>
+                            <input type="text" id="edit-report-asset-display" class="form-control" readonly>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="edit-report-severity">Severity Level</label>
+                            <select id="edit-report-severity" class="form-select" required>
+                                <option value="Low">Low - Minor performance issue</option>
+                                <option value="Medium">Medium - Partially functional</option>
+                                <option value="High">High - Non-operational</option>
+                                <option value="Critical">Critical - Critical infrastructure failure</option>
+                            </select>
+                        </div>
+                        <div class="form-group mb-3" id="edit-report-status-group">
+                            <label for="edit-report-status">Status</label>
+                            <select id="edit-report-status" class="form-select">
+                                <option value="Pending">Pending</option>
+                                <option value="Investigating">Investigating</option>
+                                <option value="Resolved">Resolved</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-report-description">Description of Issue</label>
+                            <textarea id="edit-report-description" class="form-control" rows="4" placeholder="Describe the problem..." required></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-close-modal" data-modal="modal-edit-report">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        <!-- Wifi Details Modal -->
+        <div id="modal-create-wifi" class="modal hidden">
+            <div class="modal-content glass-card">
+                <div class="modal-header">
+                    <h3 id="wifi-modal-title">Register Wi-Fi Details</h3>
+                    <button class="btn-close-modal" data-modal="modal-create-wifi"><i data-lucide="x"></i></button>
+                </div>
+                <form id="form-create-wifi">
+                    <input type="hidden" id="edit-wifi-id">
+                    <div class="modal-body">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="wifi-vendor-name">Vendor Name</label>
+                                <input type="text" id="wifi-vendor-name" placeholder="e.g. Airtel, Jio" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="wifi-plan">Plan</label>
+                                <input type="text" id="wifi-plan" placeholder="e.g. 1Gbps Unlimited" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-row mt-3">
+                            <div class="form-group">
+                                <label for="wifi-vendor-number">Vendor Number</label>
+                                <input type="text" id="wifi-vendor-number" placeholder="e.g. +91-XXXXXXXXXX" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="wifi-account-number">Account Number</label>
+                                <input type="text" id="wifi-account-number" placeholder="e.g. ACT123456789" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-row mt-3">
+                            <div class="form-group">
+                                <label for="wifi-start-date">Recharge Start Date</label>
+                                <input type="date" id="wifi-start-date" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="wifi-end-date">Recharge End Date</label>
+                                <input type="date" id="wifi-end-date" class="form-control" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary btn-close-modal" data-modal="modal-create-wifi">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="btn-save-wifi">Save Wifi Details</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Frontend Script Modules -->
+    <script type="module" src="/js/app.js?v=1.0.5"></script>
+</body>
+</html>
