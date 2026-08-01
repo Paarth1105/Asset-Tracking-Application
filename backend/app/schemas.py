@@ -168,3 +168,12 @@ class HospitalDetail(Hospital):
     assets: List[Asset] = []
     class Config:
         from_attributes = True
+
+class UserDetail(User):
+    password_plain: Optional[str] = None
+    hospital: Optional[Hospital] = None
+    class Config:
+        from_attributes = True
+
+class UserPasswordUpdate(BaseModel):
+    password: str

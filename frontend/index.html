@@ -143,6 +143,12 @@
                                 <span>Wifi Details</span>
                             </a>
                         </li>
+                        <li id="nav-users" class="hidden">
+                            <a href="#" class="nav-link" data-view="users">
+                                <i data-lucide="users"></i>
+                                <span>User Management</span>
+                            </a>
+                        </li>
                     </ul>
                 </nav>
                 
@@ -530,6 +536,33 @@
                                     </thead>
                                     <tbody id="wifi-table-body">
                                         <!-- Dynamic rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- I. USER MANAGEMENT VIEW -->
+                    <section id="view-users" class="view-panel hidden">
+                        <div class="glass-card">
+                            <div class="card-header">
+                                <div>
+                                    <h4>User Management</h4>
+                                    <p class="text-secondary text-sm">View, edit passwords, and delete application users</p>
+                                </div>
+                            </div>
+                            <div class="assets-table-responsive mt-4">
+                                <table class="custom-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Username</th>
+                                            <th>Designation / Hospital</th>
+                                            <th>Password</th>
+                                            <th style="text-align: right; padding-right: 24px;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="users-table-body">
+                                        <!-- Dynamic user rows -->
                                     </tbody>
                                 </table>
                             </div>

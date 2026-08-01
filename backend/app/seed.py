@@ -50,6 +50,7 @@ def seed_db():
                 name=u["name"],
                 role=u["role"],
                 password_hash=get_password_hash(u["password"]),
+                password_plain=u["password"],
                 hospital_id=u["hospital_id"]
             )
             db.add(user)

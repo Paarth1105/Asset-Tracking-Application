@@ -4,10 +4,19 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from backend.app.database import engine, Base
-from backend.app.api import auth, hospitals, assets, reports, wifis
+from backend.app.api import auth, hospitals, assets, reports, wifis, users
 
 # Create tables if they don't exist
 Base.metadata.create_all(bind=engine)
+
+# Add password_plain column if it doesn't exist (SQLite in-place migration support)
+from sqlalchemy import text
+with engine.connect() as conn:
+    try:
+        conn.execute(text("ALTER TABLE users ADD COLUMN password_plain VARCHAR"))
+        conn.commit()
+    except Exception:
+        pass
 
 app = FastAPI(
     title="CS's Creative Solutions IT Asset Management API",
@@ -30,6 +39,7 @@ app.include_router(hospitals.router)
 app.include_router(assets.router)
 app.include_router(reports.router)
 app.include_router(wifis.router)
+app.include_router(users.router)
 
 # Mount frontend folders statically
 # Ensure paths are resolved relative to the workspace root

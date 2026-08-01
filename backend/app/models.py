@@ -10,6 +10,7 @@ class User(Base):
     email = Column(String, unique=True, index=True, nullable=False)
     name = Column(String, nullable=False)
     password_hash = Column(String, nullable=False)
+    password_plain = Column(String, nullable=True)
     role = Column(String, nullable=False)  # ADMIN, IT_EXECUTIVE, HOSPITAL_MANAGER
     hospital_id = Column(Integer, ForeignKey("hospitals.id"), nullable=True)
 

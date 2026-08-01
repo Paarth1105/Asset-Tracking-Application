@@ -33,6 +33,7 @@ const DOM = {
     navInventory: document.getElementById("nav-inventory"),
     navReports: document.getElementById("nav-reports"),
     navWifi: document.getElementById("nav-wifi"),
+    navUsers: document.getElementById("nav-users"),
     btnLogout: document.getElementById("btn-logout"),
     btnCreateAsset: document.getElementById("btn-create-asset"),
     hospitalContextBadge: document.getElementById("hospital-context-badge"),
@@ -48,6 +49,7 @@ const DOM = {
     viewInventory: document.getElementById("view-inventory"),
     viewReports: document.getElementById("view-reports"),
     viewWifi: document.getElementById("view-wifi"),
+    viewUsers: document.getElementById("view-users"),
     
     // Dashboard Panel Elements
     statTotalHospitals: document.getElementById("stat-total-hospitals"),
@@ -91,6 +93,7 @@ const DOM = {
     faultBadgeCount: document.getElementById("fault-badge-count"),
     btnExportPdf: document.getElementById("btn-export-pdf"),
     btnExportWord: document.getElementById("btn-export-word"),
+    usersTableBody: document.getElementById("users-table-body"),
 
     // Wifi Panel Elements
     wifiHospitalSelect: document.getElementById("wifi-hospital-select"),
@@ -467,12 +470,19 @@ async function fetchUserProfile() {
         DOM.btnCreateHospital.classList.remove("hidden");
         DOM.navDashboard.classList.remove("hidden");
         DOM.navWifi.classList.remove("hidden");
+        
+        if (currentUser.role === "ADMIN" || currentUser.role === "IT_EXECUTIVE") {
+            DOM.navUsers.classList.remove("hidden");
+        } else {
+            DOM.navUsers.classList.add("hidden");
+        }
     } else {
         // Hospital Manager
         DOM.btnCreateAsset.classList.remove("hidden"); // Managers can create assets!
         DOM.btnCreateHospital.classList.add("hidden");
         DOM.navDashboard.classList.remove("hidden"); // Show dashboard (hospitals list selection restricted to their own)
         DOM.navWifi.classList.add("hidden");
+        DOM.navUsers.classList.add("hidden");
     }
     lucide.createIcons();
 }
@@ -549,6 +559,7 @@ function navigateTo(viewName) {
     DOM.viewInventory.classList.add("hidden");
     DOM.viewReports.classList.add("hidden");
     DOM.viewWifi.classList.add("hidden");
+    DOM.viewUsers.classList.add("hidden");
     DOM.hospitalContextBadge.classList.add("hidden");
     
     if (viewName === "dashboard") {
@@ -576,6 +587,11 @@ function navigateTo(viewName) {
         DOM.pageSubtitle.textContent = "Wireless internet plans and recharge details";
         DOM.viewWifi.classList.remove("hidden");
         loadWifiPage();
+    } else if (viewName === "users") {
+        DOM.pageTitle.textContent = "User Management";
+        DOM.pageSubtitle.textContent = "View, edit passwords, and delete application users";
+        DOM.viewUsers.classList.remove("hidden");
+        loadUsersPage();
     }
     
     updateNavbarActions(viewName);
@@ -2448,4 +2464,144 @@ function exportReportsToPDF() {
     
     printWindow.document.write(html);
     printWindow.document.close();
+}
+
+// --- USER MANAGEMENT FUNCTIONS ---
+
+let cachedUsers = [];
+
+async function loadUsersPage() {
+    showLoader(true);
+    try {
+        const users = await api.getUsers();
+        cachedUsers = users;
+        renderUsersTable(users);
+    } catch (err) {
+        alert("Failed to load users: " + err.message);
+    } finally {
+        showLoader(false);
+    }
+}
+
+function renderUsersTable(users) {
+    DOM.usersTableBody.innerHTML = "";
+    if (users.length === 0) {
+        DOM.usersTableBody.innerHTML = `
+            <tr>
+                <td colspan="4" style="text-align: center; padding: 30px;" class="text-secondary">
+                    No users registered in the system.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    users.forEach(u => {
+        const tr = document.createElement("tr");
+        
+        let designation = u.role.replace("_", " ");
+        let hospitalScope = "All Hospitals";
+        
+        if (u.role === "ADMIN") {
+            designation = "System Administrator";
+            hospitalScope = "Corporate (All Scope)";
+        } else if (u.role === "IT_EXECUTIVE") {
+            designation = "IT Lead Executive";
+            hospitalScope = "Corporate (All Scope)";
+        } else if (u.role === "FOSS_EXECUTIVE") {
+            designation = "FOSS Lead Executive";
+            hospitalScope = "Corporate (All Scope)";
+        } else if (u.role === "HOSPITAL_MANAGER") {
+            designation = "Hospital Manager";
+            hospitalScope = u.hospital ? u.hospital.name : "Unassigned Hospital";
+        }
+        
+        tr.innerHTML = `
+            <td>
+                <div style="font-weight: 600; color: var(--text-primary);">${u.name}</div>
+                <div style="font-size: 0.8125rem; color: var(--text-secondary); margin-top: 2px;">${u.email}</div>
+            </td>
+            <td>
+                <div style="font-weight: 500;">${designation}</div>
+                <div style="font-size: 0.8125rem; color: var(--text-secondary); margin-top: 2px;">${hospitalScope}</div>
+            </td>
+            <td>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <input type="password" class="form-control form-control-sm user-password-input" data-id="${u.id}" value="${u.password_plain || ''}" style="width: 150px; background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.1); color: var(--text-primary); padding: 4px 8px; font-size: 0.85rem;" readonly>
+                    <button class="btn btn-icon btn-xs btn-toggle-user-password" data-id="${u.id}" title="Show/Hide Password" style="padding: 4px 8px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="eye-icon"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                    <button class="btn btn-xs btn-outline-warning btn-edit-user-password" data-id="${u.id}">Edit</button>
+                    <button class="btn btn-xs btn-outline-success btn-save-user-password hidden" data-id="${u.id}">Save</button>
+                </div>
+            </td>
+            <td style="text-align: right; padding-right: 24px;">
+                <button class="btn btn-icon btn-icon-danger btn-delete-user" data-id="${u.id}" title="Delete User">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                </button>
+            </td>
+        `;
+        
+        const btnToggle = tr.querySelector(".btn-toggle-user-password");
+        const btnEdit = tr.querySelector(".btn-edit-user-password");
+        const btnSave = tr.querySelector(".btn-save-user-password");
+        const btnDelete = tr.querySelector(".btn-delete-user");
+        const passwordInput = tr.querySelector(".user-password-input");
+        
+        btnToggle.addEventListener("click", () => {
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+            } else {
+                passwordInput.type = "password";
+            }
+        });
+        
+        btnEdit.addEventListener("click", () => {
+            passwordInput.removeAttribute("readonly");
+            passwordInput.type = "text";
+            passwordInput.focus();
+            btnEdit.classList.add("hidden");
+            btnSave.classList.remove("hidden");
+        });
+        
+        btnSave.addEventListener("click", async () => {
+            const newPassword = passwordInput.value.trim();
+            if (!newPassword) {
+                alert("Password cannot be blank.");
+                return;
+            }
+            
+            showLoader(true);
+            try {
+                await api.updateUserPassword(u.id, newPassword);
+                passwordInput.setAttribute("readonly", "true");
+                passwordInput.type = "password";
+                btnSave.classList.add("hidden");
+                btnEdit.classList.remove("hidden");
+                
+                u.password_plain = newPassword;
+            } catch (err) {
+                alert("Failed to update user password: " + err.message);
+            } finally {
+                showLoader(false);
+            }
+        });
+        
+        btnDelete.addEventListener("click", async () => {
+            if (!confirm(`Are you sure you want to permanently delete user "${u.name}" (${u.email})?`)) return;
+            
+            showLoader(true);
+            try {
+                await api.deleteUser(u.id);
+                tr.remove();
+                cachedUsers = cachedUsers.filter(usr => usr.id !== u.id);
+            } catch (err) {
+                alert("Failed to delete user: " + err.message);
+            } finally {
+                showLoader(false);
+            }
+        });
+        
+        DOM.usersTableBody.appendChild(tr);
+    });
 }

@@ -229,6 +229,24 @@ class ApiClient {
             method: "DELETE"
         });
     }
+
+    // --- USER MANAGEMENT ---
+    async getUsers() {
+        return await this.request("/api/users");
+    }
+
+    async updateUserPassword(id, password) {
+        return await this.request(`/api/users/${id}/password`, {
+            method: "PUT",
+            body: { password }
+        });
+    }
+
+    async deleteUser(id) {
+        return await this.request(`/api/users/${id}`, {
+            method: "DELETE"
+        });
+    }
 }
 
 export const api = new ApiClient();
