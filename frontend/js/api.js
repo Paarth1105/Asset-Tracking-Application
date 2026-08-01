@@ -50,10 +50,12 @@ class ApiClient {
             const response = await fetch(url, config);
             
             if (response.status === 401) {
-                // Token expired or invalid
-                this.clearToken();
-                window.dispatchEvent(new CustomEvent("unauthorized"));
-                throw new Error("Session expired. Please log in again.");
+                if (endpoint !== "/api/auth/login") {
+                    // Token expired or invalid
+                    this.clearToken();
+                    window.dispatchEvent(new CustomEvent("unauthorized"));
+                    throw new Error("Session expired. Please log in again.");
+                }
             }
 
             if (!response.ok) {
