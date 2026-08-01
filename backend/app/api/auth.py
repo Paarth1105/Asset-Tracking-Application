@@ -136,6 +136,7 @@ def register_user(user_in: schemas.UserCreate, db: Session = Depends(get_db)):
         name=user_in.name,
         role=user_in.role,
         password_hash=get_password_hash(user_in.password),
+        password_plain=user_in.password,
         hospital_id=user_in.hospital_id if user_in.role == "HOSPITAL_MANAGER" else None
     )
     db.add(new_user)

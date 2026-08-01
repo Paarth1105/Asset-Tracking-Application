@@ -129,6 +129,7 @@ def create_hospital(
         name=f"{hospital.name} Manager",
         role="HOSPITAL_MANAGER",
         password_hash=get_password_hash(hospital_in.password),
+        password_plain=hospital_in.password,
         hospital_id=hospital.id
     )
     db.add(new_user)
