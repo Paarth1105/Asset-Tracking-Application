@@ -1,4 +1,4 @@
-import { api } from "./api.js?v=1.0.5";
+import { api } from "./api.js?v=1.0.7";
 
 // GLOBAL STATE
 let currentUser = null;
@@ -10,6 +10,7 @@ let cachedHospitalsWithStats = [];
 let currentView = "dashboard";
 let inventoryHospital = null;
 let activeRegisterTab = "hospital";
+let currentFilteredReports = [];
 
 // DOM ELEMENTS
 const DOM = {
@@ -88,6 +89,8 @@ const DOM = {
     filterReportSeverity: document.getElementById("filter-report-severity"),
     reportsTimelineContainer: document.getElementById("reports-timeline-container"),
     faultBadgeCount: document.getElementById("fault-badge-count"),
+    btnExportPdf: document.getElementById("btn-export-pdf"),
+    btnExportWord: document.getElementById("btn-export-word"),
 
     // Wifi Panel Elements
     wifiHospitalSelect: document.getElementById("wifi-hospital-select"),
@@ -178,6 +181,7 @@ const DOM = {
     // Edit Hospital Modal Elements
     btnEditHospitalTrigger: document.getElementById("btn-edit-hospital-trigger"),
     btnDeleteHospitalTrigger: document.getElementById("btn-delete-hospital-trigger"),
+    btnNavDeleteHospital: document.getElementById("btn-nav-delete-hospital"),
     modalEditHospital: document.getElementById("modal-edit-hospital"),
     formEditHospital: document.getElementById("form-edit-hospital"),
     editHospitalId: document.getElementById("edit-hospital-id"),
@@ -298,6 +302,8 @@ function bindEvents() {
     // Reports filtering
     DOM.filterReportStatus.addEventListener("change", loadReports);
     DOM.filterReportSeverity.addEventListener("change", loadReports);
+    if (DOM.btnExportPdf) DOM.btnExportPdf.addEventListener("click", exportReportsToPDF);
+    if (DOM.btnExportWord) DOM.btnExportWord.addEventListener("click", exportReportsToWord);
     
     // Modals Close Trigger
     document.querySelectorAll(".btn-close-modal").forEach(btn => {
@@ -404,6 +410,7 @@ function bindEvents() {
     if (DOM.assetsHospitalSelect) DOM.assetsHospitalSelect.addEventListener("change", handleAssetsHospitalChange);
     if (DOM.btnAddInventoryAsset) DOM.btnAddInventoryAsset.addEventListener("click", () => openAssetFormModal(null, true));
     if (DOM.btnDeleteHospitalTrigger) DOM.btnDeleteHospitalTrigger.addEventListener("click", handleDeleteHospitalSubmit);
+    if (DOM.btnNavDeleteHospital) DOM.btnNavDeleteHospital.addEventListener("click", handleDeleteHospitalSubmit);
 }
 
 // LOADER HELPERS
@@ -494,6 +501,7 @@ function updateNavbarActions(viewName) {
     if (DOM.btnCreateAsset) DOM.btnCreateAsset.classList.add("hidden");
     if (DOM.btnNavAddSpareAsset) DOM.btnNavAddSpareAsset.classList.add("hidden");
     if (DOM.btnNavAddWifi) DOM.btnNavAddWifi.classList.add("hidden");
+    if (DOM.btnNavDeleteHospital) DOM.btnNavDeleteHospital.classList.add("hidden");
     if (DOM.hospitalContextBadge) DOM.hospitalContextBadge.classList.add("hidden");
 
     if (!currentUser) return;
@@ -507,6 +515,9 @@ function updateNavbarActions(viewName) {
         if (currentHospital && DOM.hospitalContextBadge) {
             DOM.hospitalContextName.textContent = currentHospital.name;
             DOM.hospitalContextBadge.classList.remove("hidden");
+        }
+        if (currentHospital && (currentUser.role === "ADMIN" || currentUser.role === "IT_EXECUTIVE")) {
+            if (DOM.btnNavDeleteHospital) DOM.btnNavDeleteHospital.classList.remove("hidden");
         }
     } else if (viewName === "inventory") {
         if (DOM.btnNavAddSpareAsset) {
@@ -685,8 +696,8 @@ async function renderAssetsPageContent(hospitalId) {
         DOM.btnEditHospitalTrigger.classList.add("hidden");
     }
 
-    // Only Admin can delete a hospital
-    if (currentUser.role === "ADMIN") {
+    // Admin and IT Executive can delete a hospital
+    if (currentUser.role === "ADMIN" || currentUser.role === "IT_EXECUTIVE") {
         DOM.btnDeleteHospitalTrigger.classList.remove("hidden");
     } else {
         DOM.btnDeleteHospitalTrigger.classList.add("hidden");
@@ -1050,6 +1061,7 @@ async function loadReports() {
         if (severityFilter) {
             reports = reports.filter(r => r.severity === severityFilter);
         }
+        currentFilteredReports = reports;
         renderReportsTimeline(reports);
     } catch (err) {
         console.error("Failed to fetch reports:", err);
@@ -2225,4 +2237,215 @@ async function handleDeleteWifi(wifiId) {
     } finally {
         showLoader(false);
     }
+}
+
+// --- EXPORT FAULT REPORTS FUNCTIONS ---
+
+function exportReportsToWord() {
+    if (!currentFilteredReports || currentFilteredReports.length === 0) {
+        alert("No reports to download.");
+        return;
+    }
+    
+    let html = `
+    <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+    <head>
+        <title>Fault Reports Log</title>
+        <!--[if gte mso 9]>
+        <xml>
+            <w:WordDocument>
+                <w:View>Print</w:View>
+                <w:Zoom>100</w:Zoom>
+            </w:WordDocument>
+        </xml>
+        <![endif]-->
+        <style>
+            body { font-family: 'Segoe UI', Arial, sans-serif; line-height: 1.6; color: #333333; margin: 40px; }
+            h1 { color: #1e3a8a; border-bottom: 2px solid #3b82f6; padding-bottom: 8px; margin-bottom: 20px; font-size: 24px; }
+            .meta { font-size: 12px; color: #666666; margin-bottom: 30px; }
+            .report-card { border: 1px solid #e2e8f0; border-radius: 6px; padding: 16px; margin-bottom: 20px; page-break-inside: avoid; background-color: #f8fafc; }
+            .report-header { border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 12px; }
+            .title { font-weight: bold; color: #0f172a; font-size: 16px; margin: 0; }
+            .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; color: #ffffff; text-transform: uppercase; margin-right: 6px; }
+            .badge-low { background-color: #10b981; }
+            .badge-medium { background-color: #f59e0b; color: #333333; }
+            .badge-high { background-color: #ef4444; }
+            .badge-critical { background-color: #7f1d1d; }
+            .badge-pending { background-color: #f59e0b; color: #333333; }
+            .badge-investigating { background-color: #3b82f6; }
+            .badge-resolved { background-color: #10b981; }
+            .details-grid { display: table; width: 100%; margin-top: 10px; }
+            .grid-row { display: table-row; }
+            .grid-cell { display: table-cell; padding: 4px 8px; font-size: 13px; }
+            .label { font-weight: bold; color: #475569; width: 120px; }
+            .desc-box { background-color: #ffffff; border: 1px dashed #cbd5e1; padding: 12px; border-radius: 4px; font-style: italic; margin-top: 10px; font-size: 13px; color: #334155; }
+        </style>
+    </head>
+    <body>
+        <h1>CS's Creative Solutions - Fault Reports Log</h1>
+        <div class="meta">
+            Generated on: ${new Date().toLocaleString()}<br>
+            Total Reports: ${currentFilteredReports.length}<br>
+            Filtered by: Status [${DOM.filterReportStatus.value || 'All'}], Severity [${DOM.filterReportSeverity.value || 'All'}]
+        </div>
+    `;
+    
+    currentFilteredReports.forEach(r => {
+        const severityClass = `badge-${r.severity.toLowerCase()}`;
+        const statusClass = `badge-${r.status.toLowerCase()}`;
+        const dateStr = formatDateTime(r.created_at);
+        
+        html += `
+        <div class="report-card">
+            <div class="report-header">
+                <p class="title">Asset Alert: ${r.asset.name} (${r.asset.type})</p>
+                <span class="badge ${severityClass}">${r.severity} Severity</span>
+                <span class="badge ${statusClass}">${r.status}</span>
+            </div>
+            <div class="details-grid">
+                <div class="grid-row">
+                    <div class="grid-cell label">Serial Number:</div>
+                    <div class="grid-cell">${r.asset.serial_number}</div>
+                </div>
+                <div class="grid-row">
+                    <div class="grid-cell label">Logged Date:</div>
+                    <div class="grid-cell">${dateStr}</div>
+                </div>
+                <div class="grid-row">
+                    <div class="grid-cell label">Reported By:</div>
+                    <div class="grid-cell">${r.reporter.name} (${r.reporter.role.replace('_', ' ')})</div>
+                </div>
+                ${r.resolved_at ? `
+                <div class="grid-row">
+                    <div class="grid-cell label">Resolved At:</div>
+                    <div class="grid-cell">${formatDateTime(r.resolved_at)}</div>
+                </div>
+                ` : ''}
+            </div>
+            <div class="desc-box">
+                <strong>Description:</strong><br>
+                ${r.description}
+            </div>
+        </div>
+        `;
+    });
+    
+    html += `
+    </body>
+    </html>
+    `;
+    
+    const blob = new Blob(['\ufeff' + html], {
+        type: 'application/msword'
+    });
+    
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `fault_reports_${new Date().toISOString().slice(0,10)}.doc`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function exportReportsToPDF() {
+    if (!currentFilteredReports || currentFilteredReports.length === 0) {
+        alert("No reports to download.");
+        return;
+    }
+    
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+        alert("Pop-up blocker is preventing download. Please allow popups for this site.");
+        return;
+    }
+    
+    let html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Fault Reports Log</title>
+        <style>
+            @media print {
+                body { margin: 1.5cm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                .no-print { display: none; }
+            }
+            body { font-family: 'Segoe UI', Arial, sans-serif; line-height: 1.5; color: #1e293b; background-color: #ffffff; padding: 20px; }
+            .header-container { border-bottom: 2px solid #3b82f6; padding-bottom: 12px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
+            h1 { color: #1e3a8a; margin: 0; font-size: 24px; }
+            .meta { font-size: 12px; color: #64748b; line-height: 1.6; }
+            .report-card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; margin-bottom: 20px; page-break-inside: avoid; background-color: #f8fafc; }
+            .report-header { display: flex; justify-content: space-between; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 12px; align-items: center; }
+            .title { font-weight: bold; color: #0f172a; font-size: 15px; margin: 0; }
+            .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; color: #ffffff; text-transform: uppercase; margin-left: 6px; }
+            .badge-low { background-color: #10b981; }
+            .badge-medium { background-color: #f59e0b; color: #1e293b; }
+            .badge-high { background-color: #ef4444; }
+            .badge-critical { background-color: #7f1d1d; }
+            .badge-pending { background-color: #f59e0b; color: #1e293b; }
+            .badge-investigating { background-color: #3b82f6; }
+            .badge-resolved { background-color: #10b981; }
+            .details-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+            .meta-item { font-size: 13px; color: #334155; }
+            .meta-item span { font-weight: 600; color: #64748b; }
+            .desc-box { background-color: #ffffff; border: 1px solid #e2e8f0; padding: 12px; border-radius: 6px; margin-top: 12px; font-size: 13px; color: #334155; }
+            .desc-box strong { color: #0f172a; display: block; margin-bottom: 4px; }
+        </style>
+    </head>
+    <body>
+        <div class="header-container">
+            <div>
+                <h1>CS's Creative Solutions</h1>
+                <div class="meta" style="margin-top: 4px;">Fault Reports Log & Notifications</div>
+            </div>
+            <div class="meta" style="text-align: right;">
+                Generated: ${new Date().toLocaleString()}<br>
+                Total Reports: ${currentFilteredReports.length}<br>
+                Filters: Status [${DOM.filterReportStatus.value || 'All'}], Severity [${DOM.filterReportSeverity.value || 'All'}]
+            </div>
+        </div>
+    `;
+    
+    currentFilteredReports.forEach(r => {
+        const severityClass = `badge-${r.severity.toLowerCase()}`;
+        const statusClass = `badge-${r.status.toLowerCase()}`;
+        const dateStr = formatDateTime(r.created_at);
+        
+        html += `
+        <div class="report-card">
+            <div class="report-header">
+                <div class="title">Asset Alert: ${r.asset.name} (${r.asset.type})</div>
+                <div>
+                    <span class="badge ${severityClass}">${r.severity} Severity</span>
+                    <span class="badge ${statusClass}">${r.status}</span>
+                </div>
+            </div>
+            <div class="details-grid">
+                <div class="meta-item"><span>Serial:</span> ${r.asset.serial_number}</div>
+                <div class="meta-item"><span>Logged:</span> ${dateStr}</div>
+                <div class="meta-item"><span>Reporter:</span> ${r.reporter.name} (${r.reporter.role.replace('_', ' ')})</div>
+                ${r.resolved_at ? `<div class="meta-item"><span>Resolved:</span> ${formatDateTime(r.resolved_at)}</div>` : ''}
+            </div>
+            <div class="desc-box">
+                <strong>Description:</strong>
+                ${r.description}
+            </div>
+        </div>
+        `;
+    });
+    
+    html += `
+        <script>
+            window.onload = function() {
+                window.print();
+                setTimeout(function() { window.close(); }, 500);
+            };
+        <\/script>
+    </body>
+    </html>
+    `;
+    
+    printWindow.document.write(html);
+    printWindow.document.close();
 }

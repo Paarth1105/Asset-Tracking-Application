@@ -178,9 +178,9 @@ def update_hospital(
 def delete_hospital(
     hospital_id: int,
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(RoleChecker(["ADMIN"]))
+    current_user: models.User = Depends(RoleChecker(["ADMIN", "IT_EXECUTIVE"]))
 ):
-    """Delete a hospital and cascade deletes to its assets and users (restricted to Admin only)."""
+    """Delete a hospital and cascade deletes to its assets and users (restricted to Admin and IT Executive)."""
     hospital = db.query(models.Hospital).filter(models.Hospital.id == hospital_id).first()
     if not hospital:
         raise HTTPException(status_code=404, detail="Hospital not found")

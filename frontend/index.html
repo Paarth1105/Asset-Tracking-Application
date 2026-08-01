@@ -18,7 +18,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="/css/styles.css?v=1.0.5">
+    <link rel="stylesheet" href="/css/styles.css?v=1.0.7">
 </head>
 <body class="light-theme">
     <!-- Sidebar Overlay for Mobile -->
@@ -182,6 +182,10 @@
                         <button id="btn-nav-add-wifi" class="btn btn-primary btn-sm hidden">
                             <i data-lucide="plus"></i>
                             <span>Add Wifi</span>
+                        </button>
+                        <button id="btn-nav-delete-hospital" class="btn btn-danger btn-sm hidden">
+                            <i data-lucide="trash-2"></i>
+                            <span>Delete Hospital</span>
                         </button>
                         <div id="hospital-context-badge" class="hospital-pill hidden">
                             <i data-lucide="hospital"></i>
@@ -463,6 +467,14 @@
                                         <option value="High">High</option>
                                         <option value="Critical">Critical</option>
                                     </select>
+                                    <button type="button" id="btn-export-pdf" class="btn btn-sm btn-outline-info" title="Export to PDF">
+                                        <i data-lucide="download" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle; margin-right: 4px;"></i>
+                                        <span style="vertical-align: middle;">Export PDF</span>
+                                    </button>
+                                    <button type="button" id="btn-export-word" class="btn btn-sm btn-outline-info" title="Export to Word">
+                                        <i data-lucide="file-text" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle; margin-right: 4px;"></i>
+                                        <span style="vertical-align: middle;">Export Word</span>
+                                    </button>
                                 </div>
                             </div>
                             <div class="reports-timeline" id="reports-timeline-container">
@@ -943,6 +955,6 @@
     </div>
 
     <!-- Frontend Script Modules -->
-    <script type="module" src="/js/app.js?v=1.0.5"></script>
+    <script type="module" src="/js/app.js?v=1.0.7"></script>
 </body>
 </html>
